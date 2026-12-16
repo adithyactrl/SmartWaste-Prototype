@@ -48,7 +48,9 @@ Note: D1 is the Arduino Uno hardware UART TX pin. Using it for an LED can interf
 
 ## Firmware operation
 
-The sketch is smartbin.ino.
+Two firmware versions are included:
+
+### Original: smartbin.ino
 
 1. The sensor is triggered and the echo pulse duration is measured.
 2. The distance is calculated in centimetres.
@@ -56,9 +58,13 @@ The sketch is smartbin.ino.
 4. Otherwise, the red LED turns on and the servo moves to 0°.
 5. The loop repeats after a short delay.
 
-## Important behaviour clarification
+This original sketch does **not** implement a fixed multi-second lid-open timer. The lid remains open only while the measured distance stays below 20 cm.
 
-The current sketch does **not** implement a fixed multi-second lid-open timer. The lid remains at the open position while the measured distance stays below 20 cm; it closes when the condition becomes false. The 100 ms delay is a loop delay, not a 10-second hold-open timer.
+### Timed variant: smartbin_timed.ino
+
+This is an additional version that keeps the lid open while an object is detected and for 10 seconds after the most recent detection. It uses millis() for the hold-open interval, includes a pulseIn timeout for missing echoes, and changes the red LED connection from D1 to D5 to avoid using the Uno UART TX pin.
+
+For smartbin_timed.ino, connect the red LED to D5 (not D1); the green LED remains on D2. The ultrasonic sensor and servo connections remain unchanged. The timed variant has not yet been hardware-tested, so verify servo angles and the 10-second interval on the actual setup before relying on it.
 
 ## Current limitations / next improvements
 
